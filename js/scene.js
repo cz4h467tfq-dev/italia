@@ -256,8 +256,8 @@ export function createScene(canvas, name, onTap) {
     for (const h of houses) { h.v += ((h.lit ? 1 : 0) - h.v) * Math.min(1, dt * 7); h.wm.emissiveIntensity = h.v * 1.5; for (const s of h.halos) s.material.opacity = h.v * lerp(.22, .5, night); }
     for (const k in anim) if ((anim[k] -= dt) <= 0) delete anim[k];
 
-    if (!dragging) { yaw += vyaw * dt; vyaw *= Math.exp(-dt * 1.8); }
-    globe.rotation.y = yaw + (calm ? 0 : Math.sin(T * .35) * .12);
+    if (!dragging) { if (turn != null) { yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yaw += (turn - yaw) * (1 - Math.exp(-dt * 3)); vyaw = 0; } else { yaw += vyaw * dt; vyaw *= Math.exp(-dt * 1.8); } }
+    globe.rotation.y = yaw + (calm ? 0 : Math.sin(T * .35) * (turn != null ? .03 : .12));
     wob *= Math.exp(-dt * 3.2); const w = Math.sin(T * 24) * wob; scene.rotation.z = w * .09; scene.position.x = w * .08;
 
     const b = anim.bell || 0; bell.rotation.x = Math.sin(b * 8.4) * .7 * Math.min(1, b / 2);
@@ -266,6 +266,8 @@ export function createScene(canvas, name, onTap) {
     const dg = anim.dog ? 1 - anim.dog / .9 : 1; dog.position.y = G + Math.abs(Math.sin(dg * Math.PI * 2)) * .13; dt2.rotation.z = Math.sin(T * (anim.dog ? 30 : 7)) * .5; dh.rotation.z = Math.sin(T * 1.1) * .12;
     const s = anim.snowman ? 1 - anim.snowman / 1 : 1; hat.position.y = .415 + Math.sin(s * Math.PI) * .5; hat.rotation.x = s * 6.283; man.scale.y = 1 - Math.sin(Math.min(1, s * 4) * Math.PI) * .12;
     motoV += ((anim.vespa ? 2.7 : 0) - motoV) * Math.min(1, dt * 3); motoA -= motoV * dt; moto.position.set(Math.cos(motoA) * .8, G + .008 + Math.abs(Math.sin(T * 26)) * .006 * motoV, Math.sin(motoA) * .8); moto.rotation.y = -motoA + Math.PI / 2; moto.rotation.x = motoV * .1;
+
+    aim(dt);
 
     // snow
     energy *= Math.exp(-dt * .75); const damp = Math.exp(-dt * 1.7), spin = dragging ? 0 : vyaw * .25;
@@ -292,7 +294,20 @@ export function createScene(canvas, name, onTap) {
   function resize(cx, cy, rp) {
     const W = innerWidth, H = innerHeight; renderer.setSize(W, H, false); camera.aspect = W / H;
     const d = H * R / (2 * Math.tan(camera.fov * Math.PI / 360) * rp); camera.position.set(0, d * .17, d); camera.lookAt(0, 0, 0);
-    camera.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
+    camera.updateMatrixWorld(); view = { W, H, cx, cy, f: H / 2 / Math.tan(camera.fov * Math.PI / 360) }; aim(0, true);
+  }
+
+  /* ---------- the camera flies to whatever she should press ---------- */
+  const ZOOM = { tree: 1.35, cat: 2.7, house: 2, bell: 1.9, vespa: 2.7, snowman: 2.2 }, UP = { tree: .62, cat: .15, bell: 1.5, vespa: .13, snowman: .24 };
+  const sized = [snow, flakes, fw, bulbs].map(o => [o.material, o.material.size]).concat([[garM, garM.size]]);
+  let view = null, target = null, turn = null; const cam = { k: 1, x: 0, y: 0 }, tv = new THREE.Vector3();
+  function spot(t) { const o = hits.find(h => h.userData.key === t.key && (t.i == null || h.userData.i === t.i)); o.getWorldPosition(tv); tv.y += t.key === 'house' ? spec[t.i][2] * .62 : UP[t.key]; return tv; }
+  function aim(dt, snap) {
+    if (!view) return; const { W, H, cx, cy, f } = view; let k = 1, x = W / 2, y = H / 2;
+    if (target) { const v = spot(target).applyMatrix4(camera.matrixWorldInverse); k = ZOOM[target.key]; x = W / 2 + v.x / -v.z * f; y = H / 2 - v.y / -v.z * f; }
+    const e = snap ? 1 : 1 - Math.exp(-dt * 3.4); cam.k += (k - cam.k) * e; cam.x += (x - cam.x) * e; cam.y += (y - cam.y) * e;
+    camera.setViewOffset(W * cam.k, H * cam.k, cam.x * cam.k - cx, cam.y * cam.k - cy, W, H);
+    for (const [m, s] of sized) m.size = s * cam.k;
   }
 
   /* ---------- pointer ---------- */
@@ -307,7 +322,7 @@ export function createScene(canvas, name, onTap) {
     const dx = e.clientX - px, dy = e.clientY - py, dt = Math.max(8, e.timeStamp - lt) / 1000; px = e.clientX; py = e.clientY; lt = e.timeStamp; moved += Math.abs(dx) + Math.abs(dy);
     if (moved > 8) { yaw += dx * .008; vyaw = Math.max(-9, Math.min(9, dx * .008 / dt)); const dir = Math.sign(dx); if (Math.abs(dx) > 5 && dir !== lastDir) { flips = e.timeStamp - lastFlip < 350 ? flips + 1 : 0; lastFlip = e.timeStamp; lastDir = dir; if (flips >= 3) { flips = 0; onTap({ key: 'shake' }); } } }
   });
-  const up = e => { if (!dragging) return; dragging = false; if (e.timeStamp - lt > 90) vyaw = 0; if (e.type === 'pointerup' && moved <= 8) { const h = pick(e.clientX, e.clientY); onTap(h || { key: 'next' }); } };
+  const up = e => { if (!dragging) return; dragging = false; if (e.timeStamp - lt > 90) vyaw = 0; if (e.type === 'pointerup') { if (moved <= 12) onTap({ ...(pick(e.clientX, e.clientY) || { key: 'next' }), x: e.clientX, y: e.clientY }); else if (moved > 60) onTap({ key: 'drag' }); } };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 
   /* ---------- loop ---------- */
@@ -327,10 +342,12 @@ export function createScene(canvas, name, onTap) {
     houseCount: houses.length,
     setFlake(cv) { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; flakes.material.map?.dispose(); flakes.material.map = t; flakes.material.needsUpdate = true; flakes.visible = true; },
     photo(w, h, bg) { // a square-on picture of the globe for the postcard
-      const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, bg[0]); g.addColorStop(1, bg[1]); x.fillStyle = g; x.fillRect(0, 0, w, h);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); target = null; aim(0, true); const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, bg[0]); g.addColorStop(1, bg[1]); x.fillStyle = g; x.fillRect(0, 0, w, h);
       renderer.render(scene, camera); const k = renderer.domElement.width / innerWidth, { cx, cy, rp } = api.place, sw = rp * 2.36, shh = sw * h / w; x.drawImage(renderer.domElement, (cx - sw / 2) * k, (cy - rp * .06 - shh / 2) * k, sw * k, shh * k, 0, 0, w, h); return c.toDataURL('image/jpeg', .9);
     },
-    tall: i => spec[i][2],
+    // turn the town and fly the camera to one thing; null flies back out
+    focus(t) { target = t; turn = null; if (t) { turn = 0; if (t.key === 'house') { const a = spec[t.i][0]; turn = (a - Math.sign(a) * 46) * Math.PI / 180; } } },
+    point() { if (!target) return null; const v = spot(target).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; },
     isLit: i => houses[i].lit,
     screenOf(key, up = .15, i) { const o = hits.find(h => h.userData.key === key && (i == null || h.userData.i === i)), v = new THREE.Vector3(); o.getWorldPosition(v); v.y += up; v.project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; },
   };
