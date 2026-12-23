@@ -29,10 +29,11 @@ function tell(text, next = 4200) {
   if (next) hintT = setTimeout(hint, next);
 }
 function hint() { if (document.body.classList.contains('quiet')) return; const h = HINTS.find(([k]) => !found.has(k)); tell(h ? h[1] : `All of it is yours now, ${TO}.`, 0); }
-function count() { $('count').textContent = found.size ? `${found.size} of ${HINTS.length} found` : ''; }
+function count() { $('count').textContent = begun && !done ? `Step ${Math.min(found.size + 1, HINTS.length)} of ${HINTS.length}` : ''; }
+let begun = false;
 function find(k) {
   if (found.has(k) || !HINTS.some(([h]) => h === k)) return; found.add(k); count();
-  if (found.size === HINTS.length && !done) { done = true; setTimeout(() => { scene.party(); audio.sfx('tree'); tell('You found everything.', 0); setTimeout(ending, 6800); }, 1800); }
+  if (found.size === HINTS.length && !done) { done = true; count(); setTimeout(() => { scene.party(); audio.sfx('tree'); tell('You found everything.', 0); setTimeout(ending, 6800); }, 1800); }
 }
 // fireworks are over: everything goes quiet, two lines, then the town comes back
 function ending() {
@@ -41,22 +42,28 @@ function ending() {
   if (!b.classList.contains('dark')) act({ key: 'tree' });
   last.replaceChildren(...ENDING.map(t => { const s = document.createElement('span'); s.textContent = t; return s; }));
   b.classList.add('quiet'); audio.soften(true);
-  const back = () => { if (over) return; over = true; b.classList.remove('quiet'); audio.soften(false); tell('There’s a postcard for you.', 0); setTimeout(() => { if (!document.querySelector('dialog[open]')) openCard(); }, 2600); };
+  const back = () => { if (over) return; over = true; b.classList.remove('quiet'); audio.soften(false); document.body.classList.remove('tour'); tell('There’s a postcard for you.', 0); setTimeout(() => { if (!document.querySelector('dialog[open]')) openCard(); }, 2600); };
   setTimeout(back, 11000); setTimeout(() => last.onclick = back, 5000);
 }
 /* ---------- the guide: a ring on the next thing, and if she does nothing the town plays by itself ---------- */
 let touched = Date.now();
+let stepped = 0;
+function begin() { begun = true; count(); hint(); }
 function nextStep() {
+  if (!begun) return { key: 'begin' };
   const h = HINTS.find(([k]) => !found.has(k)); if (!h) return null; if (h[0] !== 'house') return { key: h[0] };
   for (let i = 0; i < scene.houseCount; i++) if (!scene.isLit(i)) return { key: 'house', i };
   return null;
 }
 const RING = { tree: .6, cat: .15, house: .32, bell: 1.55, vespa: .12, snowman: .24 };
+const BUTTON = { begin: 'Start', tree: 'Light the tree', cat: 'Check on the cat', house: 'Light the first house', bell: 'Ring the bell', vespa: 'Send the scooter', snowman: 'Look under his hat', shake: 'Shake the globe' };
 function guide() {
   requestAnimationFrame(guide);
   const ring = $('ring'), n = nextStep(), busy = document.querySelector('dialog[open]') || document.body.classList.contains('quiet');
-  const show = n && !busy && ready; ring.classList.toggle('on', !!show && n.key !== 'shake'); $('b-shake').classList.toggle('call', !!show && n.key === 'shake');
-  if (show && n.key !== 'shake') { const [x, y] = scene.screenOf(n.key, RING[n.key], n.i); ring.style.transform = `translate(${x}px,${y}px)`; }
+  const show = n && !busy && ready, pointed = show && RING[n.key] != null, read = n?.key === 'house' && lit ? 2600 : lit || found.size ? 4000 : 0;
+  ring.classList.toggle('on', !!pointed && Date.now() - touched > read); document.body.classList.toggle('spot', ring.classList.contains('on'));
+  const go = $('go'); go.classList.toggle('on', !!show); if (show) { const l = n.key === 'house' && lit ? 'Next house' : BUTTON[n.key]; if (go.textContent !== l) go.textContent = l; }
+  if (pointed) { const [x, y] = scene.screenOf(n.key, n.key === 'house' ? scene.tall(n.i) * .75 : RING[n.key], n.i); ring.style.transform = `translate(${x}px,${y}px)`; }
   if (busy || document.hidden) { touched = Date.now(); return; }
   const wait = n && n.key === 'house' && lit ? 4600 : 7000;
   if (show && Date.now() - touched > wait) act(n);
@@ -66,11 +73,12 @@ let lit = 0;
 function act({ key, i }) {
   audio.start(); if (document.body.classList.contains('quiet')) return;
   touched = Date.now();
-  if (key === 'next') { const n = nextStep(); act(n || { key: 'shake' }); return; } // any tap on nothing still does something
+  if (key === 'next') { if (Date.now() - stepped < 500) return; stepped = Date.now(); const n = nextStep(); act(n || { key: 'shake' }); return; } // any tap on nothing still does something
+  if (key === 'begin') { begin(); return; } if (!begun) { begun = true; count(); }
   if (key === 'shake') { scene.shake(); navigator.vibrate?.(60); }
   const r = key === 'shake' ? 0 : scene.play(key, i);
   if (key === 'tree') { document.body.classList.toggle('dark', r); document.querySelector('meta[name=theme-color]').content = r ? '#0f1f36' : '#f3d3bd'; audio.sfx(r ? 'tree' : 'tick'); tell(r ? 'And just like that, it’s Christmas night.' : 'Back to sunset.'); find('tree'); return; }
-  if (key === 'house') { audio.sfx('tick'); tell(HOUSES[i], 5200); if (r === scene.houseCount && lit < r) setTimeout(() => { tell(ALL_LIT, 5000); audio.sfx('tree'); setTimeout(() => find('house'), 2600); }, 3800); lit = r; return; }
+  if (key === 'house') { audio.sfx('tick'); tell(`House ${r} of ${scene.houseCount}. ${HOUSES[i]}`, 5200); if (r === scene.houseCount && lit < r) setTimeout(() => { tell(ALL_LIT, 5000); audio.sfx('tree'); setTimeout(() => find('house'), 2600); }, 3800); lit = r; return; }
   audio.sfx(key); const l = REPLY[key], n = said[key] = (said[key] ?? -1) + 1; tell(l[n % l.length]); find(key);
 }
 
@@ -86,7 +94,8 @@ function layout() {
   scene.place = { cx, cy, rp }; scene.resize(cx, cy, rp);
 }
 layout(); document.fonts.ready.then(layout); addEventListener('resize', layout);
-setTimeout(() => { if (!say.textContent) hint(); }, 2600);
+setTimeout(() => { if (!say.textContent) tell(`Hi ${TO}. This little town is yours. I’ll show you around.`, 0); }, 2600);
+$('go').onclick = () => act({ key: 'next' });
 requestAnimationFrame(guide);
 addEventListener('pointerup', audio.start); addEventListener('keydown', audio.start);
 $('sound').onclick = e => { const on = audio.toggle(); e.currentTarget.setAttribute('aria-pressed', on); };
@@ -121,7 +130,7 @@ const extras = [['b-tombola', 'One more thing: draw your Christmas number.'], ['
 const nudge = () => { if (!done) return; const e = extras[0]; if (e) { $(e[0]).classList.add('call'); tell(e[1], 0); } else hint(); };
 const used = id => { const k = extras.findIndex(e => e[0] === id); if (k >= 0) extras.splice(k, 1); $(id).classList.remove('call'); };
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', nudge));
-$('b-tombola').onclick = () => { used('b-tombola'); open('d-tombola'); };
+$('b-tombola').onclick = () => { used('b-tombola'); open('d-tombola'); if ($('num').textContent === '?') setTimeout(() => { if ($('num').textContent === '?') $('draw').click(); }, 1400); };
 $('draw').onclick = () => {
   if (!bag.length) refill(false);
   const [n, nap, eng, line] = bag.shift(), t = $('tile'); audio.sfx('shake');
@@ -144,7 +153,14 @@ pen.onpointermove = e => { if (!path) return; path.push(pt(e)); px.clearRect(0, 
 pen.onpointerup = pen.onpointercancel = () => { if (!path) return; undo.push(cx.getImageData(0, 0, 640, 640)); if (undo.length > 12) undo.shift(); if (path.length < 3) { const [x, y] = path[0]; path = Array.from({ length: 12 }, (_, i) => [x + Math.cos(i * .5236) * 11, y + Math.sin(i * .5236) * 11]); } snip(path); path = null; px.clearRect(0, 0, 640, 640); audio.sfx('snip'); };
 $('undo').onclick = () => { const u = undo.pop(); if (u) cx.putImageData(u, 0, 0); };
 $('fresh').onclick = () => { paper(); audio.sfx('paper'); };
-$('b-flake').onclick = () => { used('b-flake'); open('d-flake'); };
+$('b-flake').onclick = () => { used('b-flake'); open('d-flake'); if (!shown) { shown = true; setTimeout(demo, 1100); } };
+// the first time, the scissors make one cut by themselves so she sees how it works
+let shown = false;
+function demo() {
+  if (path || undo.length || !$('d-flake').open) return;
+  const pts = Array.from({ length: 30 }, (_, i) => { const a = i / 29 * 6.283; return [138 + Math.cos(a) * 24, 34 + Math.sin(a) * 15]; }); let i = 2;
+  const t = setInterval(() => { px.clearRect(0, 0, 640, 640); if (path) { clearInterval(t); return; } px.strokeStyle = '#c8323a'; px.lineWidth = 4; twelve(px, c => { trace(c, pts.slice(0, i)); c.stroke(); }); if (++i > 30) { clearInterval(t); px.clearRect(0, 0, 640, 640); undo.push(cx.getImageData(0, 0, 640, 640)); snip(pts); audio.sfx('snip'); } }, 35);
+}
 $('snowit').onclick = () => { const c = document.createElement('canvas'); c.width = c.height = 128; c.getContext('2d').drawImage(cut, 0, 0, 128, 128); scene.setFlake(c); $('d-flake').close(); scene.shake(1.2); audio.sfx('shake'); find('shake'); tell('Those are yours. No two alike, except these ones.', 6000); };
 
 /* postcard */

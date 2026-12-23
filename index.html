@@ -17,7 +17,7 @@
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script type="module" src="js/main.js"></script>
 </head>
-<body>
+<body class="tour">
 <div class="night" aria-hidden="true"></div>
 <header>
   <p class="count" id="count" aria-live="off"></p>
@@ -29,9 +29,10 @@
   <h1 aria-label="Buon Natale, Talia"><span class="pre" aria-hidden="true">Buon Natale,</span><span class="name" aria-hidden="true"><i>I</i><b>TALIA</b></span></h1>
   <canvas id="globe" aria-label="A snow globe with a small Italian town, a Christmas tree, a cat, a snowman and a scooter. Use the buttons below to play."></canvas>
   <p id="say" role="status"></p>
-  <div id="ring" aria-hidden="true"></div>
+  <div id="ring" aria-hidden="true"><svg viewBox="0 0 32 36"><path d="M11 20V5.500a2.500 2.500 0 0 1 5 0V15l8.500 1.700c2 .4 3.300 2 3.100 4l-.9 7.800a6 6 0 0 1-6 5.300h-4.200c-2 0-3.800-1-5-2.500L4.300 22.600c-1.700-2.300 1-5 3.200-3.300z"/></svg></div>
   <p id="last" role="status"></p>
 </main>
+<button id="go"></button>
 <nav aria-label="Things to do">
   <button id="b-shake"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="7"/><path d="M7.5 16 6 21h12l-1.500-5M2 7.500v5M22 7.500v5"/></svg>Shake</button>
   <button id="b-tombola"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.500 9.500a1.600 1.600 0 1 1 2.700 1.200L8.500 14.500h3M15.800 9.500h-2.300l-.2 2.200c1.700-.7 2.900 0 2.900 1.300 0 1.500-1.900 2-3 1"/></svg>Tombola</button>
@@ -51,7 +52,7 @@
 <dialog id="d-flake" aria-labelledby="t2">
   <button class="close" aria-label="Close"></button>
   <h2 id="t2">Cut a snowflake</h2>
-  <p class="lead">Draw a shape on the paper and it gets cut out. The paper is folded, so one snip makes twelve.</p>
+  <p class="lead">Watch the first cut. Then draw your own with your finger, and tap “Snow with it”.</p>
   <div class="paper"><canvas id="cut" width="640" height="640" aria-label="Paper to cut"></canvas><canvas id="pen" width="640" height="640" aria-hidden="true"></canvas></div>
   <div class="row"><button class="text" id="undo">Undo</button><button class="text" id="fresh">New paper</button><button class="cta" id="snowit">Snow with it</button></div>
 </dialog>

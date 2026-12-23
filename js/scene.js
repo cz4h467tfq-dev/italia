@@ -75,8 +75,8 @@ export function createScene(canvas, name, onTap) {
   const houses = [];
   const glass = '#5b4a4a';
   const spec = [ // angle from the back, width, height, wall, shutters
-    [-107, .42, .48, '#e8a35c', '#3f6b57'], [-80, .42, .62, '#d9705a', '#f3e3cf'], [-54, .44, .76, '#f0cf8e', '#7b1e26'], [-28, .42, .58, '#a9c4c0', '#7b1e26'],
-    [36, .46, .76, '#e7a79b', '#3f6b57'], [68, .46, .56, '#a9b98a', '#7b1e26'], [102, .44, .66, '#f0c27a', '#35566e'],
+    [-119, .4, .34, '#e8a35c', '#3f6b57'], [-85, .42, .6, '#d9705a', '#f3e3cf'], [-51, .44, .76, '#f0cf8e', '#7b1e26'], [-27, .42, .56, '#a9c4c0', '#7b1e26'],
+    [30, .46, .8, '#e7a79b', '#3f6b57'], [57, .44, .68, '#a9b98a', '#7b1e26'], [97, .42, .4, '#f0c27a', '#35566e'],
   ];
   const winGeo = new THREE.PlaneGeometry(.075, .115), shGeo = new THREE.BoxGeometry(.036, .125, .012), TERRA = mat('#b8553a');
   spec.forEach(([deg, w, h, wall, sh], i) => {
@@ -151,7 +151,7 @@ export function createScene(canvas, name, onTap) {
 
   /* ---------- cypresses, lemon tree ---------- */
   const cyp = mat('#456b4c');
-  [[-67, 1.58, .8], [-41, 1.6, .85], [-14, 1.62, .95], [20, 1.62, .9], [52, 1.5, .85], [-130, 1.5, .5], [122, 1.5, .6]].forEach(([d, r, h]) => {
+  [[-67, 1.58, .8], [-41, 1.6, .85], [-14, 1.62, .95], [20, 1.62, .9], [52, 1.5, .85]].forEach(([d, r, h]) => {
     const a = d * Math.PI / 180, g = new THREE.Group(); g.position.set(Math.sin(a) * r, G, -Math.cos(a) * r); town.add(g);
     const c = mesh(new THREE.SphereGeometry(.1, 14, 14), cyp, 0, h / 2 + .03, 0, g); c.scale.y = h * 5; const s = mesh(new THREE.SphereGeometry(.07, 12, 10), SNOW, 0, h * .87, 0, g); s.scale.y = h * 2;
   });
@@ -171,7 +171,7 @@ export function createScene(canvas, name, onTap) {
   const plaster = mat('#fffaf3'); for (const r of [.6, -.6]) { const b = mesh(new RoundedBoxGeometry(.058, .017, .012, 2, .005), plaster, -.045, .062, .066, head); b.rotation.set(-.75, 0, r); }
 
   /* ---------- the puppy, being brave in his cone ---------- */
-  const dog = new THREE.Group(); dog.position.set(.98, G, -.12); dog.rotation.y = -.5; dog.scale.setScalar(1.12); town.add(dog); tag(dog, 'dog', .19, .14);
+  const dog = new THREE.Group(); dog.position.set(1, G, -.2); dog.rotation.y = -.5; dog.scale.setScalar(1.12); town.add(dog); tag(dog, 'dog', .19, .14);
   const coat = mat('#f4e2c8'), ear = mat('#8a5636');
   mesh(new THREE.SphereGeometry(.09, 18, 14), coat, 0, .088, 0, dog).scale.set(.95, 1.1, 1); for (const s of [-1, 1]) mesh(new THREE.SphereGeometry(.028, 10, 8), coat, s * .045, .018, .085, dog);
   const dh = new THREE.Group(); dh.position.set(0, .215, .03); dog.add(dh); mesh(new THREE.SphereGeometry(.076, 18, 14), coat, 0, 0, 0, dh); mesh(new THREE.SphereGeometry(.036, 12, 10), coat, 0, -.018, .062, dh); mesh(new THREE.SphereGeometry(.014, 10, 8), dark, 0, -.006, .097, dh);
@@ -330,6 +330,7 @@ export function createScene(canvas, name, onTap) {
       const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, bg[0]); g.addColorStop(1, bg[1]); x.fillStyle = g; x.fillRect(0, 0, w, h);
       renderer.render(scene, camera); const k = renderer.domElement.width / innerWidth, { cx, cy, rp } = api.place, sw = rp * 2.36, shh = sw * h / w; x.drawImage(renderer.domElement, (cx - sw / 2) * k, (cy - rp * .06 - shh / 2) * k, sw * k, shh * k, 0, 0, w, h); return c.toDataURL('image/jpeg', .9);
     },
+    tall: i => spec[i][2],
     isLit: i => houses[i].lit,
     screenOf(key, up = .15, i) { const o = hits.find(h => h.userData.key === key && (i == null || h.userData.i === i)), v = new THREE.Vector3(); o.getWorldPosition(v); v.y += up; v.project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; },
   };
