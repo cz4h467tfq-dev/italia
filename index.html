@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buon Natale, Talia</title>
+<meta name="description" content="A small town in a snow globe. Shake it.">
+<meta name="theme-color" content="#f3d3bd">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Buon Natale, Talia">
+<meta property="og:description" content="A small town in a snow globe. Shake it.">
+<meta property="og:image" content="https://cz4h467tfq-dev.github.io/italia/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='13' r='11' fill='%23f3d3bd'/%3E%3Cpath d='M16 5l6 13H10z' fill='%232f6b4f'/%3E%3Cpath d='M7 22h18l2 7H5z' fill='%237b1e26'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/bodoni.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<div class="night" aria-hidden="true"></div>
+<header>
+  <p class="count" id="count" aria-live="off"></p>
+  <button class="round" id="sound" aria-pressed="true" aria-label="Sound">
+    <svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="off" d="M3 3l18 18"/></svg>
+  </button>
+</header>
+<main>
+  <h1 aria-label="Buon Natale, Talia"><span class="pre" aria-hidden="true">Buon Natale,</span><span class="name" aria-hidden="true"><i>I</i><b>TALIA</b></span></h1>
+  <canvas id="globe" aria-label="A snow globe with a small Italian town, a Christmas tree, a cat, a snowman and a scooter. Use the buttons below to play."></canvas>
+  <p id="say" role="status"></p>
+</main>
+<nav aria-label="Things to do">
+  <button id="b-shake"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="7"/><path d="M7.5 16 6 21h12l-1.500-5M2 7.500v5M22 7.500v5"/></svg>Shake</button>
+  <button id="b-tombola"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.500 9.500a1.600 1.600 0 1 1 2.700 1.200L8.500 14.500h3M15.800 9.500h-2.300l-.2 2.200c1.700-.7 2.900 0 2.900 1.300 0 1.500-1.900 2-3 1"/></svg>Tombola</button>
+  <button id="b-flake"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.200 7.500l15.600 9M4.200 16.500l15.600-9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/></svg>Snowflake</button>
+  <button id="b-letter"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12.500 5v14M16 9h2v2h-2zM15.500 14h3M6 10h4M6 13h3"/></svg>Postcard</button>
+</nav>
+
+<dialog id="d-tombola" aria-labelledby="t1">
+  <button class="close" aria-label="Close"></button>
+  <h2 id="t1">Tombola</h2>
+  <p class="lead">Italians play this every Christmas. Each number means something. Draw one.</p>
+  <div class="tile" id="tile"><span id="num">?</span></div>
+  <div class="meaning" aria-live="polite"><p id="nap"></p><p id="eng"></p><p id="line"></p></div>
+  <button class="cta" id="draw">Draw a number</button>
+</dialog>
+
+<dialog id="d-flake" aria-labelledby="t2">
+  <button class="close" aria-label="Close"></button>
+  <h2 id="t2">Cut a snowflake</h2>
+  <p class="lead">Draw a shape on the paper and it gets cut out. The paper is folded, so one snip makes twelve.</p>
+  <div class="paper"><canvas id="cut" width="640" height="640" aria-label="Paper to cut"></canvas><canvas id="pen" width="640" height="640" aria-hidden="true"></canvas></div>
+  <div class="row"><button class="text" id="undo">Undo</button><button class="text" id="fresh">New paper</button><button class="cta" id="snowit">Snow with it</button></div>
+</dialog>
+
+<dialog id="d-letter" aria-label="A postcard for Talia">
+  <button class="close" aria-label="Close"></button>
+  <button class="card" id="card" aria-label="Turn the postcard over">
+    <span class="face front"><img id="shot" alt="Your snow globe"><span class="greet">Saluti da<em><u>I</u>TALIA</em></span></span>
+    <span class="face back"><span class="stamp"><svg viewBox="0 0 40 48"><path d="M20 8l9 14h-4l6 9H9l6-9h-4z"/><path d="M18 31h4v6h-4z"/></svg>25 DIC</span><span class="post" id="post"></span></span>
+  </button>
+  <p class="turn" id="turn">Tap the card to turn it over</p>
+</dialog>
+</body>
+</html>
