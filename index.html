@@ -29,6 +29,8 @@
   <h1 aria-label="Buon Natale, Talia"><span class="pre" aria-hidden="true">Buon Natale,</span><span class="name" aria-hidden="true"><i>I</i><b>TALIA</b></span></h1>
   <canvas id="globe" aria-label="A snow globe with a small Italian town, a Christmas tree, a cat, a snowman and a scooter. Use the buttons below to play."></canvas>
   <p id="say" role="status"></p>
+  <div id="ring" aria-hidden="true"></div>
+  <p id="last" role="status"></p>
 </main>
 <nav aria-label="Things to do">
   <button id="b-shake"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="7"/><path d="M7.5 16 6 21h12l-1.500-5M2 7.500v5M22 7.500v5"/></svg>Shake</button>
@@ -58,7 +60,7 @@
   <button class="close" aria-label="Close"></button>
   <button class="card" id="card" aria-label="Turn the postcard over">
     <span class="face front"><img id="shot" alt="Your snow globe"><span class="greet">Saluti da<em><u>I</u>TALIA</em></span></span>
-    <span class="face back"><span class="stamp"><svg viewBox="0 0 40 48"><path d="M20 8l9 14h-4l6 9H9l6-9h-4z"/><path d="M18 31h4v6h-4z"/></svg>25 DIC</span><span class="post" id="post"></span></span>
+    <span class="face back"><span class="stamp"><svg viewBox="0 0 40 48"><path d="M20 8l9 14h-4l6 9H9l6-9h-4z"/><path d="M18 31h4v6h-4z"/></svg>25 DIC</span><span class="post" id="msg"></span><span class="sign"><span id="sign"></span><svg viewBox="0 0 120 14"><path d="M3 9c22-7 44-7 62-3 14 3 30 3 52-3"/></svg></span></span>
   </button>
   <p class="turn" id="turn">Tap the card to turn it over</p>
 </dialog>

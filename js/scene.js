@@ -75,7 +75,7 @@ export function createScene(canvas, name, onTap) {
   const houses = [];
   const glass = '#5b4a4a';
   const spec = [ // angle from the back, width, height, wall, shutters
-    [-102, .44, .5, '#e8a35c', '#3f6b57'], [-68, .46, .72, '#d9705a', '#f3e3cf'], [-36, .44, .6, '#f0cf8e', '#7b1e26'],
+    [-107, .42, .48, '#e8a35c', '#3f6b57'], [-80, .42, .62, '#d9705a', '#f3e3cf'], [-54, .44, .76, '#f0cf8e', '#7b1e26'], [-28, .42, .58, '#a9c4c0', '#7b1e26'],
     [36, .46, .76, '#e7a79b', '#3f6b57'], [68, .46, .56, '#a9b98a', '#7b1e26'], [102, .44, .66, '#f0c27a', '#35566e'],
   ];
   const winGeo = new THREE.PlaneGeometry(.075, .115), shGeo = new THREE.BoxGeometry(.036, .125, .012), TERRA = mat('#b8553a');
@@ -96,6 +96,13 @@ export function createScene(canvas, name, onTap) {
     }
     mesh(new RoundedBoxGeometry(.105, .18, .02, 2, .01), sm, 0, .09, .182, g);
     const wr = mesh(new THREE.TorusGeometry(.028, .011, 8, 18), mat('#2f5a43'), 0, .13, .197, g); wr.castShadow = false;
+    if (i === 4 || i === 2) { // the clinic, and the museum that closed
+      const c = document.createElement('canvas'); c.width = 512; c.height = 150; const x = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      x.fillStyle = i === 4 ? '#fffaf0' : '#4a1218'; x.fillRect(0, 0, 512, 150); x.fillStyle = i === 4 ? '#2f6b4f' : '#fff3e4'; x.textBaseline = 'middle';
+      if (i === 4) { x.beginPath(); for (const [a, b, r, q] of [[82, 96, 31, 25], [40, 62, 13, 17], [66, 36, 13, 18], [99, 36, 13, 18], [125, 62, 13, 17]]) { x.moveTo(a + r, b); x.ellipse(a, b, r, q, 0, 0, 7); } x.fill(); x.font = '800 92px Figtree, sans-serif'; x.fillText('Dr. Talia', 150, 80, 345); }
+      else { x.textAlign = 'center'; x.font = '800 84px Figtree, sans-serif'; x.fillText('HISTORY', 256, 80, 470); x.strokeStyle = '#ff7a6b'; x.lineWidth = 16; x.beginPath(); x.moveTo(30, 122); x.lineTo(482, 30); x.stroke(); }
+      const b = mesh(new RoundedBoxGeometry(w + .04, .15, .03, 2, .01), mat(i === 4 ? '#2f6b4f' : '#4a1218'), 0, .43, .2, g); const f = mesh(new THREE.PlaneGeometry(w + .015, .13), new THREE.MeshStandardMaterial({ map: t, emissive: '#fff', emissiveMap: t, emissiveIntensity: .25, roughness: .8 }), 0, 0, .0165, b); f.castShadow = false;
+    }
     tag(g, 'house'); g.userData.i = i; houses.push({ g, wm, halos, lit: false, v: 0 });
   });
 
@@ -109,7 +116,7 @@ export function createScene(canvas, name, onTap) {
   const ts = mesh(new THREE.ConeGeometry(.27, .25, 4), SNOW, 0, 1.885, 0, tower); ts.rotation.y = Math.PI / 4;
   const clock = mesh(new THREE.CylinderGeometry(.115, .115, .02, 32), mat('#fffaf0'), 0, 1.08, .195, tower); clock.rotation.x = Math.PI / 2;
   const rim = mesh(new THREE.TorusGeometry(.115, .014, 8, 32), BRASS, 0, 1.08, .205, tower); rim.castShadow = false;
-  const hand = (l, a) => { const p = new THREE.Group(); p.position.set(0, 1.08, .212); p.rotation.z = a; mesh(new THREE.BoxGeometry(.012, l, .006), mat('#4a1a1e'), 0, l / 2, 0, p); tower.add(p); }; hand(.085, 0); hand(.06, -.5);
+  const hand = (l, a) => { const p = new THREE.Group(); p.position.set(0, 1.08, .212); p.rotation.z = a; mesh(new THREE.BoxGeometry(.012, l, .006), mat('#4a1a1e'), 0, l / 2, 0, p); tower.add(p); }; hand(.09, .105); hand(.055, .01); // 11:59, always
   const bell = new THREE.Group(); bell.position.set(0, 1.64, 0); tower.add(bell);
   mesh(new THREE.LatheGeometry([[0, 0], [.045, -.01], [.06, -.06], [.075, -.14], [.105, -.19]].reverse().map(p => new THREE.Vector2(...p)), 24), mat('#d8a650', { metalness: .5, roughness: .3, side: THREE.DoubleSide }), 0, 0, 0, bell);
   mesh(new THREE.SphereGeometry(.028, 10, 8), BRASS, 0, -.2, 0, bell);
@@ -144,7 +151,7 @@ export function createScene(canvas, name, onTap) {
 
   /* ---------- cypresses, lemon tree ---------- */
   const cyp = mat('#456b4c');
-  [[-52, 1.5, .8], [-20, 1.62, .95], [20, 1.62, .9], [52, 1.5, .85], [-122, 1.5, .55], [122, 1.5, .6]].forEach(([d, r, h]) => {
+  [[-67, 1.58, .8], [-41, 1.6, .85], [-14, 1.62, .95], [20, 1.62, .9], [52, 1.5, .85], [-130, 1.5, .5], [122, 1.5, .6]].forEach(([d, r, h]) => {
     const a = d * Math.PI / 180, g = new THREE.Group(); g.position.set(Math.sin(a) * r, G, -Math.cos(a) * r); town.add(g);
     const c = mesh(new THREE.SphereGeometry(.1, 14, 14), cyp, 0, h / 2 + .03, 0, g); c.scale.y = h * 5; const s = mesh(new THREE.SphereGeometry(.07, 12, 10), SNOW, 0, h * .87, 0, g); s.scale.y = h * 2;
   });
@@ -160,6 +167,17 @@ export function createScene(canvas, name, onTap) {
   const sc = mesh(new THREE.TorusGeometry(.066, .022, 10, 24), mat('#7b1e26'), 0, .165, .012, cat); sc.rotation.x = Math.PI / 2; mesh(new RoundedBoxGeometry(.036, .09, .018, 2, .006), mat('#7b1e26'), .04, .12, .09, cat);
   const tail = new THREE.Group(); tail.position.set(.06, .04, -.07); cat.add(tail);
   mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0, 0], [.09, .01, -.02], [.14, .08, 0], [.11, .15, .01]].map(p => new THREE.Vector3(...p))), 20, .022, 8), fur, 0, 0, 0, tail); mesh(new THREE.SphereGeometry(.023, 10, 8), cream, .11, .15, .01, tail);
+
+  const plaster = mat('#fffaf3'); for (const r of [.6, -.6]) { const b = mesh(new RoundedBoxGeometry(.058, .017, .012, 2, .005), plaster, -.045, .062, .066, head); b.rotation.set(-.75, 0, r); }
+
+  /* ---------- the puppy, being brave in his cone ---------- */
+  const dog = new THREE.Group(); dog.position.set(.98, G, -.12); dog.rotation.y = -.5; dog.scale.setScalar(1.12); town.add(dog); tag(dog, 'dog', .19, .14);
+  const coat = mat('#f4e2c8'), ear = mat('#8a5636');
+  mesh(new THREE.SphereGeometry(.09, 18, 14), coat, 0, .088, 0, dog).scale.set(.95, 1.1, 1); for (const s of [-1, 1]) mesh(new THREE.SphereGeometry(.028, 10, 8), coat, s * .045, .018, .085, dog);
+  const dh = new THREE.Group(); dh.position.set(0, .215, .03); dog.add(dh); mesh(new THREE.SphereGeometry(.076, 18, 14), coat, 0, 0, 0, dh); mesh(new THREE.SphereGeometry(.036, 12, 10), coat, 0, -.018, .062, dh); mesh(new THREE.SphereGeometry(.014, 10, 8), dark, 0, -.006, .097, dh);
+  for (const s of [-1, 1]) { mesh(new THREE.SphereGeometry(.012, 8, 8), dark, s * .03, .018, .069, dh); const e = mesh(new THREE.SphereGeometry(.032, 12, 10), ear, s * .068, .015, .0, dh); e.scale.set(.5, 1.35, .8); e.rotation.z = s * .3; }
+  const cone = mesh(new THREE.CylinderGeometry(.155, .062, .12, 28, 1, true), new THREE.MeshStandardMaterial({ color: '#dff0f4', transparent: true, opacity: .5, side: THREE.DoubleSide, roughness: .3, depthWrite: false }), 0, -.005, .025, dh); cone.rotation.x = 1.25; cone.castShadow = false;
+  const dt2 = new THREE.Group(); dt2.position.set(0, .06, -.08); dog.add(dt2); mesh(new THREE.CapsuleGeometry(.014, .06, 4, 8), coat, 0, .035, -.015, dt2).rotation.x = -.5;
 
   /* ---------- snowman ---------- */
   const man = new THREE.Group(); man.position.set(.68, G, 1.16); man.rotation.y = -.35; town.add(man); tag(man, 'snowman', .24, .25);
@@ -245,6 +263,7 @@ export function createScene(canvas, name, onTap) {
     const b = anim.bell || 0; bell.rotation.x = Math.sin(b * 8.4) * .7 * Math.min(1, b / 2);
     const t = anim.tree ? 1 - anim.tree / .7 : 1; tree.scale.set(1 - Math.sin(t * 9.42) * .06 * (1 - t), 1 + Math.sin(t * 9.42) * .1 * (1 - t), 1 - Math.sin(t * 9.42) * .06 * (1 - t));
     const c = anim.cat ? 1 - anim.cat / .75 : 1; cat.position.y = G + Math.sin(c * Math.PI) * .42; body.rotation.y = 0; cat.rotation.y = .35 + c * 6.283; tail.rotation.z = Math.sin(T * 2.2) * .18; head.rotation.z = Math.sin(T * .8) * .1;
+    const dg = anim.dog ? 1 - anim.dog / .9 : 1; dog.position.y = G + Math.abs(Math.sin(dg * Math.PI * 2)) * .13; dt2.rotation.z = Math.sin(T * (anim.dog ? 30 : 7)) * .5; dh.rotation.z = Math.sin(T * 1.1) * .12;
     const s = anim.snowman ? 1 - anim.snowman / 1 : 1; hat.position.y = .415 + Math.sin(s * Math.PI) * .5; hat.rotation.x = s * 6.283; man.scale.y = 1 - Math.sin(Math.min(1, s * 4) * Math.PI) * .12;
     motoV += ((anim.vespa ? 2.7 : 0) - motoV) * Math.min(1, dt * 3); motoA -= motoV * dt; moto.position.set(Math.cos(motoA) * .8, G + .008 + Math.abs(Math.sin(T * 26)) * .006 * motoV, Math.sin(motoA) * .8); moto.rotation.y = -motoA + Math.PI / 2; moto.rotation.x = motoV * .1;
 
@@ -288,7 +307,7 @@ export function createScene(canvas, name, onTap) {
     const dx = e.clientX - px, dy = e.clientY - py, dt = Math.max(8, e.timeStamp - lt) / 1000; px = e.clientX; py = e.clientY; lt = e.timeStamp; moved += Math.abs(dx) + Math.abs(dy);
     if (moved > 8) { yaw += dx * .008; vyaw = Math.max(-9, Math.min(9, dx * .008 / dt)); const dir = Math.sign(dx); if (Math.abs(dx) > 5 && dir !== lastDir) { flips = e.timeStamp - lastFlip < 350 ? flips + 1 : 0; lastFlip = e.timeStamp; lastDir = dir; if (flips >= 3) { flips = 0; onTap({ key: 'shake' }); } } }
   });
-  const up = e => { if (!dragging) return; dragging = false; if (e.timeStamp - lt > 90) vyaw = 0; if (e.type === 'pointerup' && moved <= 8) { const h = pick(e.clientX, e.clientY); if (h) onTap(h); } };
+  const up = e => { if (!dragging) return; dragging = false; if (e.timeStamp - lt > 90) vyaw = 0; if (e.type === 'pointerup' && moved <= 8) { const h = pick(e.clientX, e.clientY); onTap(h || { key: 'next' }); } };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 
   /* ---------- loop ---------- */
@@ -300,8 +319,8 @@ export function createScene(canvas, name, onTap) {
     resize, step, render: () => renderer.render(scene, camera), pause: v => { paused = v; },
     play(key, i) {
       if (key === 'tree') { treeOn = !treeOn; nightT = treeOn ? 1 : 0; anim.tree = .7; if (treeOn) burst(0, G + 1.34, 0, 40, .8, ['#ffd48a', '#fff']); return treeOn; }
-      if (key === 'house') { const h = houses[i]; h.lit = !h.lit; return houses.filter(h => h.lit).length; }
-      if (key === 'bell') anim.bell = 3; if (key === 'cat') anim.cat = .75; if (key === 'snowman') anim.snowman = 1; if (key === 'vespa') anim.vespa = 2.4;
+      if (key === 'house') { const h = houses[i]; h.lit = true; return houses.filter(h => h.lit).length; }
+      if (key === 'bell') anim.bell = 3; if (key === 'dog') anim.dog = .9; if (key === 'cat') anim.cat = .75; if (key === 'snowman') anim.snowman = 1; if (key === 'vespa') anim.vespa = 2.4;
     },
     shake(p = 1) { energy = Math.min(1.8, energy + 1.3 * p); wob = calm ? 0 : 1; for (let i = 0; i < N * 3; i += 3) { V[i] += rnd(-1, 1) * p; V[i + 1] += rnd(0, 2.2) * p; V[i + 2] += rnd(-1, 1) * p; } },
     party() { party = 6; },
@@ -311,7 +330,8 @@ export function createScene(canvas, name, onTap) {
       const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, bg[0]); g.addColorStop(1, bg[1]); x.fillStyle = g; x.fillRect(0, 0, w, h);
       renderer.render(scene, camera); const k = renderer.domElement.width / innerWidth, { cx, cy, rp } = api.place, sw = rp * 2.36, shh = sw * h / w; x.drawImage(renderer.domElement, (cx - sw / 2) * k, (cy - rp * .06 - shh / 2) * k, sw * k, shh * k, 0, 0, w, h); return c.toDataURL('image/jpeg', .9);
     },
-    screenOf(key, up = .15) { const o = hits.find(h => h.userData.key === key), v = new THREE.Vector3(); o.getWorldPosition(v); v.y += up; v.project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; },
+    isLit: i => houses[i].lit,
+    screenOf(key, up = .15, i) { const o = hits.find(h => h.userData.key === key && (i == null || h.userData.i === i)), v = new THREE.Vector3(); o.getWorldPosition(v); v.y += up; v.project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; },
   };
   return api;
 }

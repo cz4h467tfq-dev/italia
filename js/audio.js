@@ -65,6 +65,7 @@ const SFX = {
     f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(2100, t + .2); f.frequency.linearRampToValueAtTime(800, t + .55);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .08); g.gain.linearRampToValueAtTime(0, t + .58); o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + .6);
   },
+  dog() { for (const k of [0, .24]) { const t = ctx.currentTime + k, o = tone(420, t, .16, .2, 'sawtooth'); o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(230, t + .12); } },
   vespa() { const t = ctx.currentTime; tone(620, t, .13, .08, 'square'); tone(620, t + .18, .2, .08, 'square'); for (let i = 0; i < 26; i++) tone(70 + i * 1.6, t + .4 + i * .06, .05, .1, 'triangle'); },
   snowman() { const o = tone(300, ctx.currentTime, .4, .2); o.frequency.exponentialRampToValueAtTime(900, ctx.currentTime + .22); },
   shake() { noise(1.1, 500, 2600, .16); for (let i = 0; i < 9; i++) tone(2600 + Math.random() * 2200, ctx.currentTime + i * .075, .22, .035); },
@@ -73,5 +74,6 @@ const SFX = {
   boom() { noise(.5, 700, 120, .3); },
 };
 export function sfx(name) { if (ctx && on) SFX[name]?.(); }
+export function soften(q) { if (ctx) musicBus.gain.setTargetAtTime(q ? .16 : .5, ctx.currentTime, 1.2); }
 export function toggle() { on = !on; start(); if (ctx) { master.gain.setTargetAtTime(on ? .8 : 0, ctx.currentTime, .05); } return on; }
 document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : on && ctx.resume(); });

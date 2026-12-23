@@ -33,6 +33,11 @@ h1{position:fixed;z-index:0;left:0;right:0;top:calc(max(10px,env(safe-area-inset
 
 #say{position:fixed;z-index:2;left:24px;right:24px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 84px);min-height:3em;display:grid;place-items:center;text-align:center;text-wrap:balance;pointer-events:none;font-size:1.0625rem}
 #say.in{animation:up .5s var(--ease)}
+#last{position:fixed;z-index:4;inset:0 0 auto;padding:calc(max(10px,env(safe-area-inset-top)) + 40px) 28px 0;height:100%;opacity:0;visibility:hidden;text-align:center;font:italic 500 clamp(1.9rem,8.4vw,2.7rem)/1.15 Bodoni,serif;color:var(--cream);text-wrap:balance;transition:opacity 1.2s,visibility 1.2s}
+#last span{display:block;opacity:0}#last span+span{margin-top:.6em;font-size:.6em}
+header,h1,#say,nav{transition:opacity 1.2s}
+.quiet #last{opacity:1;visibility:visible}.quiet #last span{animation:up 1.6s 1.2s var(--ease) forwards}.quiet #last span+span{animation-delay:4.6s}
+.quiet header,.quiet h1,.quiet #say,.quiet nav{opacity:0;pointer-events:none}
 nav{position:fixed;z-index:3;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);max-width:460px;margin:auto;background:var(--wine);color:var(--cream);border-radius:20px;padding:6px}
 nav button{display:grid;justify-items:center;gap:4px;padding:9px 2px 8px;border-radius:var(--r);font-size:.8125rem;font-weight:600;transition:background .2s,transform .25s var(--spring)}
 nav svg{width:26px;height:26px}
@@ -70,7 +75,8 @@ h2{font:500 2.1rem/1.1 Bodoni,serif;letter-spacing:-.02em;padding-inline:40px}
 .greet em{display:block;font:500 clamp(3.4rem,18vw,4.6rem)/1 Bodoni,serif;letter-spacing:-.04em}.greet u{text-decoration:none;opacity:.32}
 .back{transform:rotateY(180deg);text-align:left;display:flex;flex-direction:column;padding:22px}
 .stamp{align-self:flex-end;display:grid;justify-items:center;width:66px;padding:7px 4px 5px;background:var(--wine);color:var(--cream);font-size:.7rem;font-weight:700;letter-spacing:.06em;outline:3px dotted #fffaf1;outline-offset:-1.5px;transform:rotate(3deg)}.stamp svg{width:38px;fill:var(--brass);stroke:none}
-.post{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.8em;font:italic 500 clamp(1.05rem,4.7vw,1.3rem)/1.4 Bodoni,serif;text-wrap:pretty}.post .big{font-size:1.5em;line-height:1.1}
+.post{flex:1;display:grid;align-items:center;font:500 clamp(2.3rem,11vw,3.1rem)/1.04 Bodoni,serif;letter-spacing:-.025em}
+.sign{align-self:flex-end;font:italic 500 2.3rem/1 Bodoni,serif;color:var(--wine);transform:rotate(-5deg);padding:0 8px 8px;text-align:center}.sign svg{display:block;width:112px;margin-top:2px;stroke-width:2}
 .turn{margin-top:18px}
 
 @media(min-width:900px){
@@ -79,9 +85,16 @@ h2{font:500 2.1rem/1.1 Bodoni,serif;letter-spacing:-.02em;padding-inline:40px}
  .name{transform-origin:0 50%}
  #say{left:6vw;right:auto;width:min(34vw,420px);text-align:left;place-items:start;bottom:auto;top:calc(50% + min(7.5vw,9rem));font-size:1.25rem}
  header{left:6vw;right:3vw;top:24px}
+ #last{inset:0 auto 0 0;width:50vw;padding:33vh 0 0 6vw;text-align:left;font-size:min(4.6vw,4.6rem)}
+ #last span+span{font-size:.45em}
  nav{left:6vw;right:auto;margin:0;width:420px;bottom:36px}
  dialog{margin:auto;width:440px;border-radius:26px;padding:32px}
  @keyframes center{from{transform:none}to{transform:translateX(-.31em)}}
 }
 @media(max-height:620px) and (max-width:899px){h1{font-size:18vw}.pre{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;animation-iteration-count:1!important}}
+@media(max-height:620px) and (max-width:899px){#last{font-size:1.5rem;padding-top:calc(max(10px,env(safe-area-inset-top)) + 14px)}#last span+span{margin-top:.3em;font-size:.72em}}
+#ring{position:fixed;z-index:2;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .4s}#ring.on{opacity:1}
+#ring::before,#ring::after{content:"";position:absolute;left:-25px;top:-25px;width:50px;height:50px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #7b1e2680,inset 0 0 0 1.5px #7b1e2640}
+#ring::after{animation:ping 1.5s ease-out infinite}
+@keyframes ping{from{transform:scale(.8);opacity:1}to{transform:scale(1.7);opacity:0}}
